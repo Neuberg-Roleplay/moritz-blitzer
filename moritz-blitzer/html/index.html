@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    #flash {
+      position: fixed;
+      inset: 0;
+      background: white;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 120ms linear;
+      z-index: 1;
+    }
+
+    #flash.on { opacity: 0.85; }
+
+    /* --- femboy pop --- */
+    #shot {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      max-width: min(720px, 88vw);
+      max-height: min(420px, 70vh);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2;
+      filter: drop-shadow(0 12px 30px rgba(0,0,0,0.55));
+    }
+
+    #shot.on { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="flash"></div>
+
+  <!-- das MUSS in html/ liegen -->
+  <img id="shot" src="femboybild.png" alt="blitz" />
+
+  <audio id="cam" src="speedcamera.ogg" preload="auto"></audio>
+
+  <script>
+    const flash = document.getElementById('flash');
+    const cam = document.getElementById('cam');
+    const shot = document.getElementById('shot');
+
+    let shotTimer = null;
+
+    function popShot(ms = 400) {
+      // reset timer
+      if (shotTimer) clearTimeout(shotTimer);
+      shot.classList.add('on');
+      shotTimer = setTimeout(() => {
+        shot.classList.remove('on');
+        shotTimer = null;
+      }, ms);
+    }
+
+    window.addEventListener('message', (e) => {
+      const d = e.data || {};
+
+      if (d.type === 'flash') {
+        flash.classList.toggle('on', !!d.state);
+
+        // wenn flash AN -> bild 10ms
+        if (d.state) popShot(10);
+      }
+
+      if (d.type === 'sound') {
+        try {
+          cam.currentTime = 0;
+          cam.volume = 0.6;
+          cam.play();
+        } catch (_) {}
+      }
+
+      // optional: falls du später mal direkt triggern willst
+      if (d.type === 'shot') {
+        popShot(typeof d.ms === 'number' ? d.ms : 400);
+      }
+    });
+  </script>
+</body>
+</html>
